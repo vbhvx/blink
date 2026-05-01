@@ -1,0 +1,39 @@
+{
+  "name": "blink",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An in-memory key-value cache server from scratch: RESP protocol, expiry, eviction, append-only persistence and replication",
+  "type": "module",
+  "bin": {
+    "blink-server": "bin/blink-server.ts",
+    "blink-cli": "bin/blink-cli.ts",
+    "blink-bench": "bin/blink-bench.ts",
+    "blink-check-aof": "bin/blink-check-aof.ts"
+  },
+  "scripts": {
+    "start": "node bin/blink-server.ts",
+    "cli": "node bin/blink-cli.ts",
+    "test": "node --test --test-concurrency=4 test/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "bench": "node bench/run.ts",
+    "bench:eviction": "node bench/eviction.ts",
+    "drill:crash": "node scripts/crash-drill.ts",
+    "drill:replication": "node scripts/replication-drill.ts",
+    "build:web": "node scripts/build-web.ts",
+    "web": "node scripts/build-web.ts && node scripts/serve-web.ts",
+    "docs": "node scripts/gen-docs.ts && node scripts/build-web.ts",
+    "screenshots": "node scripts/screenshots.mjs",
+    "bench:memory": "node --expose-gc bench/memory.ts"
+  },
+  "engines": {
+    "node": ">=23.6"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "esbuild": "^0.25.12",
+    "ioredis": "^5.11.1",
+    "redis": "^4.7.1",
+    "typescript": "^5.9.3"
+  }
+}
