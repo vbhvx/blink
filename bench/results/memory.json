@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-09T08:43:59.218Z",
+  "node": "26.12.1",
+  "rows": [
+    {
+      "case": "200k strings, 16 B key, 8 B value",
+      "estimateBytes": 38000000,
+      "heapBytes": 33673744,
+      "ratio": 0.89
+    },
+    {
+      "case": "200k strings, 16 B key, 64 B value",
+      "estimateBytes": 49200000,
+      "heapBytes": 52600768,
+      "ratio": 1.07
+    },
+    {
+      "case": "50k strings, 16 B key, 1 KB value",
+      "estimateBytes": 60300000,
+      "heapBytes": 61041712,
+      "ratio": 1.01
+    },
+    {
+      "case": "100k strings with TTL, 64 B value",
+      "estimateBytes": 28600000,
+      "heapBytes": 28727016,
+      "ratio": 1
+    },
+    {
+      "case": "2k lists x 100 elements of 16 B",
+      "estimateBytes": 8476890,
+      "heapBytes": 9096552,
+      "ratio": 1.07
+    },
+    {
+      "case": "2k hashes x 100 fields (8 B / 16 B)",
+      "estimateBytes": 14908890,
+      "heapBytes": 14134440,
+      "ratio": 0.95
+    }
+  ]
+}

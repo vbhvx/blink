@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-09T08:36:47.229Z",
+  "node": "26.12.1",
+  "writers": 4,
+  "backlog": "1mb",
+  "writeOpsPerSec": 114190,
+  "streamingLagBytes": {
+    "median": 0,
+    "max": 233
+  },
+  "cuts": [
+    {
+      "cutMs": 50,
+      "path": "partial",
+      "bytesWrittenDuringCut": 404822,
+      "reconnectMs": 66
+    },
+    {
+      "cutMs": 200,
+      "path": "full",
+      "bytesWrittenDuringCut": 1686451,
+      "reconnectMs": 69
+    },
+    {
+      "cutMs": 500,
+      "path": "full",
+      "bytesWrittenDuringCut": 4043073,
+      "reconnectMs": 79
+    },
+    {
+      "cutMs": 1000,
+      "path": "full",
+      "bytesWrittenDuringCut": 7835817,
+      "reconnectMs": 101
+    },
+    {
+      "cutMs": 2000,
+      "path": "full",
+      "bytesWrittenDuringCut": 15754802,
+      "reconnectMs": 97
+    }
+  ],
+  "convergeAfterWritesStopMs": 59,
+  "finalDigest": "2cc28b045884da3900010d4c",
+  "keys": 68940
+}

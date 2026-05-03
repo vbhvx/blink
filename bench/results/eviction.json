@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-09T08:44:21.183Z",
+  "keys": 100000,
+  "requests": 1000000,
+  "maxmemory": 2500000,
+  "results": [
+    {
+      "workload": "zipf 0.9",
+      "blink LRU s=1": 56.77,
+      "blink LRU s=3": 60.38,
+      "blink LRU s=5": 60.62,
+      "blink LRU s=10": 60.76,
+      "blink LFU s=5": 65.84,
+      "blink random": 56.77,
+      "exact LRU": 60.81,
+      "exact LFU": 68.83,
+      "optimal (Belady)": 76.84,
+      "capacityKeys": 10330
+    },
+    {
+      "workload": "zipf 0.9 + scans",
+      "blink LRU s=1": 41.49,
+      "blink LRU s=3": 44.58,
+      "blink LRU s=5": 44.84,
+      "blink LRU s=10": 44.93,
+      "blink LFU s=5": 51.55,
+      "blink random": 41.49,
+      "exact LRU": 44.98,
+      "exact LFU": 54.64,
+      "optimal (Belady)": 61.31,
+      "capacityKeys": 10330
+    },
+    {
+      "workload": "shifting hotspot",
+      "blink LRU s=1": 55.18,
+      "blink LRU s=3": 58.92,
+      "blink LRU s=5": 59.21,
+      "blink LRU s=10": 59.34,
+      "blink LFU s=5": 54.48,
+      "blink random": 55.18,
+      "exact LRU": 59.39,
+      "exact LFU": 51.61,
+      "optimal (Belady)": 73.78,
+      "capacityKeys": 10330
+    }
+  ]
+}
