@@ -1,0 +1,70 @@
+/* Blink's own UI as drawn on the landing (the playground console look): window pieces adapted from the
+   kit's hero demo drawings to the dark product UI, plus the collage hero's art ground and note card. */
+.d-win { background: #fff; color: #16181a; border-radius: 12px; overflow: hidden; font: 400 14px/1.4 var(--font-text);
+         box-shadow: 0 0 0 1px rgb(0 0 0 / .07), 0 24px 60px -28px rgb(0 0 0 / .45); text-align: left; }
+.d-win--dark { background: #17191c; color: #eceef0; box-shadow: 0 0 0 1px rgb(255 255 255 / .08), 0 30px 70px -30px rgb(0 0 0 / .8); }
+.d-win__bar { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-bottom: 1px solid rgb(0 0 0 / .07); font-size: 13px; color: #5d6268; }
+.d-win--dark .d-win__bar { border-color: rgb(255 255 255 / .07); color: #9aa0a6; }
+.d-win__dots { display: flex; gap: 6px; } .d-win__dots i { width: 10px; height: 10px; border-radius: 50%; background: #dcdfe2; }
+.d-win--dark .d-win__dots i { background: #3a3e43; }
+.d-win__body { display: grid; grid-template-columns: 160px 1fr; min-height: 420px; }
+.d-side { padding: 14px 10px; border-right: 1px solid rgb(0 0 0 / .07); display: grid; align-content: start; gap: 2px; font-size: 13px; color: #4d5257; }
+.d-win--dark .d-side { border-color: rgb(255 255 255 / .07); color: #aeb3b8; }
+.d-side b { font-weight: 500; color: #16181a; } .d-win--dark .d-side b { color: #eceef0; }
+.d-side > span { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border-radius: 7px; }
+.d-side > span.is-on { background: rgb(0 0 0 / .05); color: #16181a; font-weight: 500; }
+.d-win--dark .d-side > span.is-on { background: rgb(255 255 255 / .07); color: #fff; }
+.d-side > span i { width: 14px; height: 14px; border-radius: 4px; background: currentColor; opacity: .3; flex: none; }
+.d-side .d-side__label { font-size: 13px; color: #8a8f94; height: 26px; margin-top: 8px; }
+.d-main { padding: 16px 18px; display: grid; align-content: start; gap: 12px; min-width: 0; }
+.d-main__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.d-main__head h4 { font: 600 16px/1.2 var(--font-text); letter-spacing: -0.01em; margin: 0; color: inherit; }
+.d-btn { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 7px; background: #16181a; color: #fff; font-size: 13px; font-weight: 500; }
+.d-btn--ghost { background: rgb(0 0 0 / .05); color: #16181a; }
+.d-tabs { display: flex; gap: 4px; font-size: 13px; } .d-tabs span { padding: 4px 10px; border-radius: 99px; color: #6b7076; } .d-tabs span.is-on { background: rgb(0 0 0 / .06); color: #16181a; font-weight: 500; }
+.d-rows { display: grid; border-top: 1px solid rgb(0 0 0 / .07); }
+.d-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) 56px 96px 84px; align-items: center; gap: 12px; padding: 9px 2px; border-bottom: 1px solid rgb(0 0 0 / .07); font-size: 13px; }
+.d-row img, .d-row .d-thumb { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; background: #eef0ee; }
+.d-row b { display: block; font-weight: 500; color: #16181a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-row small { color: #7b8086; font-size: 13px; }
+.d-row .num { text-align: right; font-variant-numeric: tabular-nums; }
+.d-row .when { color: #7b8086; font-size: 13px; text-align: right; white-space: nowrap; }
+@media (max-width: 639px) { .d-win__body { grid-template-columns: 1fr; } .d-side { display: none; } .d-row { grid-template-columns: 36px minmax(0, 1fr) 96px 84px; } .d-row .num { display: none; } }
+.d-chip { justify-self: end; display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 99px; font-size: 13px; font-weight: 500; background: #e7f4ec; color: #17673f; white-space: nowrap; }
+.d-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.d-chip--low { background: #fdf0dc; color: #8a5300; }
+.d-chip--out { background: #fbe6e3; color: #a3271b; }
+.d-card { background: #fff; color: #16181a; border-radius: 12px; padding: 14px 16px; font: 400 14px/1.4 var(--font-text); text-align: left;
+          box-shadow: 0 0 0 1px rgb(0 0 0 / .07), 0 18px 44px -20px rgb(0 0 0 / .45); }
+.d-card h5 { margin: 0 0 4px; font: 600 14px/1.3 var(--font-text); }
+.d-card p { margin: 0; color: #5d6268; font-size: 13px; }
+/* dark product look: matches web/playground.html */
+.d-win--dark .d-row { border-color: rgb(255 255 255 / .07); }
+.d-win--dark .d-rows { border-color: rgb(255 255 255 / .07); }
+.d-win--dark .d-row b { color: #f2f2f2; font-family: var(--font-mono); font-weight: 500; font-size: 13px; }
+.d-win--dark .d-row small { color: #8f8f8f; }
+.d-win--dark .d-row .num { color: #c9c9c9; font-family: var(--font-mono); font-size: 12px; }
+.d-win--dark .d-tabs span { color: #8f8f8f; } .d-win--dark .d-tabs span.is-on { background: rgb(255 255 255 / .08); color: #fff; }
+.d-win--dark .d-btn { background: #dafa9c; color: #0f0f0f; font-family: var(--font-mono); }
+.d-win--dark .d-row .d-thumb { width: 10px; height: 36px; border-radius: 3px; }
+.d-win--dark .d-chip { background: rgb(218 250 156 / .14); color: #dafa9c; }
+.d-win--dark .d-chip--low { background: rgb(245 211 107 / .14); color: #f5d36b; }
+.d-win--dark .d-chip--out { background: rgb(255 138 115 / .14); color: #ff8a73; }
+.d-win--dark .d-row { grid-template-columns: 10px minmax(0, 1fr) 84px 96px; }
+.d-card--dark { background: #17191c; color: #eceef0; box-shadow: 0 0 0 1px rgb(255 255 255 / .1), 0 18px 44px -20px rgb(0 0 0 / .8); }
+.d-card--dark .d-chip { background: rgb(218 250 156 / .14); color: #dafa9c; }
+.d-note__line { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 13px; color: #b9bdc2; border-top: 1px solid rgb(255 255 255 / .07); }
+.d-note__line:first-of-type { border-top: 0; }
+.d-note__line i { width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center; background: rgb(218 250 156 / .16); color: #dafa9c; font-style: normal; font-size: 12px; font-weight: 700; }
+.d-note__line i.warn { background: rgb(245 211 107 / .16); color: #f5d36b; }
+.d-note__line b { font-weight: 500; color: #fff; }
+/* the art's lit ground: the dealt sage, one soft light */
+.hero__art { background:
+    radial-gradient(70% 60% at 18% 12%, color-mix(in oklab, var(--ground-surface) 80%, white), transparent 70%),
+    radial-gradient(60% 50% at 90% 100%, color-mix(in oklab, var(--ground-bg) 80%, var(--ground-accent)), transparent 70%),
+    var(--ground-bg); }
+.hero__art > .ly-piece--note { left: var(--s-6); bottom: var(--s-6); width: 300px; z-index: 2; }
+.hero__proof { font-size: var(--t-small); color: var(--muted); }
+.ly-piece--main .d-main { padding-right: var(--ly-cut-room); }
+@media (max-width: 1023px) { .hero__art > .ly-piece--note { left: var(--s-4); bottom: var(--s-4); width: 270px; } }
+@media (max-width: 639px) { .d-win--dark .d-row { grid-template-columns: 10px minmax(0, 1fr) 96px; } .d-win--dark .d-row .num { display: none; } }

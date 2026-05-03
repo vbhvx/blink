@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blink playground: run cache commands in your browser</title>
+<meta name="description" content="Run Blink's cache engine in your browser: set keys with TTLs, cap memory and watch LRU or LFU eviction, read the append-only log, and cut a replica's link.">
+<meta name="theme-color" content="#0f0f0f">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+  .pg { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px; align-items: start; }
+  .col { display: grid; gap: 20px; min-width: 0; }
+  .note { font-size: 14px; color: var(--muted); margin: 12px 0 0; max-width: 80ch; }
+  .presets { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 20px; }
+  .console .panel__body { padding: 0; }
+  #out { height: 360px; overflow: auto; padding: 14px 18px; font: 400 13.5px/1.55 var(--mono); white-space: pre-wrap; word-break: break-word; }
+  #out .in { color: var(--accent); }
+  #out .err { color: var(--bad); }
+  #out .dim { color: var(--muted); }
+  .prompt { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding: 8px 12px 8px 18px; }
+  .prompt label { font: 500 14px var(--mono); color: var(--accent); }
+  .prompt input { flex: 1; font-family: var(--mono); border: 0; background: transparent; min-height: 44px; padding: 0; }
+  .prompt input:focus-visible { outline: none; }
+  .prompt:focus-within { box-shadow: inset 0 0 0 1px var(--accent); }
+  .keys-wrap { max-height: 330px; overflow: auto; }
+  #keys td { font-family: var(--mono); font-size: 13px; }
+  #keys td.k { color: var(--ink); white-space: nowrap; }
+  #keys td.v { color: var(--muted); max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #keys td.t { color: var(--warn); white-space: nowrap; }
+  #keys td.t.x { color: var(--bad); }
+  #keys td.n { text-align: right; color: var(--muted); }
+  #keys td.empty { font-family: var(--font); color: var(--muted); padding: 18px 10px; }
+  .meter { height: 10px; border-radius: 5px; background: var(--surface-2); overflow: hidden; margin: 8px 0 14px; }
+  #bar { height: 100%; background: var(--accent); width: 0; transition: width .2s; }
+  .mem-row { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 14px; }
+  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .controls label { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+  dl.kv { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 16px; }
+  dl.kv div { min-width: 0; }
+  dl.kv dt { font-size: 12px; color: var(--muted); }
+  dl.kv dd { margin: 0; font: 500 15px var(--mono); overflow-wrap: anywhere; }
+  dl.kv code { font-size: 12px; }
+  .ok { color: var(--ok); font-weight: 500; }
+  .bad { color: var(--bad); font-weight: 500; }
+  #log { height: 220px; overflow: auto; font: 400 12.5px/1.6 var(--mono); padding: 12px 18px; }
+  #log .ln { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #log .base { color: var(--muted); }
+  #log .off { display: inline-block; min-width: 64px; color: #6f6f6f; }
+  #lastsync { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
+  .panel__head .btn { min-height: 36px; padding: 0 12px; font-size: 14px; margin-left: auto; }
+  @media (max-width: 1023px) { .pg { grid-template-columns: minmax(0, 1fr); } }
+  .panel { min-width: 0; }
+  .panel__head { flex-wrap: wrap; }
+  @media (max-width: 639px) { #out { height: 280px; } .controls { grid-template-columns: 1fr; } #keys th:nth-child(5), #keys td:nth-child(5) { display: none; } #keys td.v { max-width: 120px; } }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar"><div class="wrap">
+  <a class="logo" href="index.html"><i aria-hidden="true"></i>Blink</a>
+  <nav aria-label="Main"><a href="playground.html" aria-current="page">Playground</a><a href="docs.html">Docs</a><a href="benchmarks.html">Benchmarks</a></nav>
+</div></header>
+<main id="main" class="wrap">
+  <div class="page-head" style="padding-bottom: 0">
+    <h1>Cache playground</h1>
+    <p class="lead">Blink's engine running in this tab: the same command, expiry and eviction code the server runs. Type commands, cap the memory, and cut the replica's link.</p>
+    <p class="note">Simulated here: the log is kept in memory (no disk or fsync) and the replica is a second engine behind a 250 ms delay instead of a TCP link. The crash and replication drills in the repository exercise the real ones.</p>
+  </div>
+  <div class="presets" role="group" aria-label="Scenarios">
+    <button class="btn btn--primary" type="button" data-preset="basics">Try the basics</button>
+    <button class="btn" type="button" data-preset="expiry">Watch 60 keys expire</button>
+    <button class="btn" type="button" data-preset="evict">Cap memory at 32 KB</button>
+    <button class="btn" type="button" data-preset="replica">Cut the replica's link</button>
+  </div>
+  <div class="pg">
+    <div class="col">
+      <section class="panel console" aria-labelledby="console-h">
+        <div class="panel__head"><h2 id="console-h">Console</h2><span class="meta">primary</span></div>
+        <div class="panel__body">
+          <div id="out" role="log" aria-live="polite"></div>
+          <div class="prompt"><label for="cmd">blink&gt;</label><input id="cmd" type="text" autocomplete="off" spellcheck="false" placeholder="SET greeting hello EX 30"></div>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="keys-h">
+        <div class="panel__head"><h2 id="keys-h">Keyspace</h2><span class="meta" id="keycount">0 keys</span></div>
+        <div class="keys-wrap"><table><thead><tr><th>Key</th><th>Type</th><th>Value</th><th>TTL</th><th class="num">Bytes</th></tr></thead><tbody id="keys"></tbody></table></div>
+      </section>
+    </div>
+    <div class="col">
+      <section class="panel" aria-labelledby="mem-h">
+        <div class="panel__head"><h2 id="mem-h">Memory and eviction</h2></div>
+        <div class="panel__body">
+          <div class="controls">
+            <label>maxmemory<select id="maxmem"><option value="0">off</option><option value="16384">16 KB</option><option value="32768">32 KB</option><option value="65536">64 KB</option><option value="262144">256 KB</option></select></label>
+            <label>maxmemory-policy<select id="policy"></select></label>
+          </div>
+          <div class="mem-row"><span>used <b id="used">0 B</b></span><span>limit <b id="max">no limit</b></span></div>
+          <div class="meter" aria-hidden="true"><div id="bar"></div></div>
+          <dl class="kv" id="stats"></dl>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="log-h">
+        <div class="panel__head"><h2 id="log-h">Append-only log</h2><span class="meta" id="logsize">0 B</span><button class="btn" id="rewrite" type="button">Rewrite</button></div>
+        <div id="log" aria-label="Most recent log records"></div>
+      </section>
+      <section class="panel" aria-labelledby="repl-h">
+        <div class="panel__head"><h2 id="repl-h">Replica</h2><button class="btn" id="link" type="button" aria-pressed="false">Cut the link</button></div>
+        <div class="panel__body">
+          <dl class="kv" id="repl"></dl>
+          <p id="lastsync"></p>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+<footer class="footer"><div class="wrap"><span>Blink, a learning project. Runs locally; not for production data.</span><span><a href="docs.html">Command reference</a> · <a href="benchmarks.html">Benchmarks</a></span></div></footer>
+<script type="module" src="dist/playground.js"></script>
+</body>
+</html>
